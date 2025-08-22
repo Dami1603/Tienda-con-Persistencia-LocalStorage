@@ -1,26 +1,22 @@
-
+import { useReducer,useEffect } from "react"
 import Guitar from "./components/Guitar.js"
 import { Header } from "./components/Header.js"
-import { useCart } from "./hooks/useCart.js"
+import { cartReducer, initialState } from "./reducers/cart-reducer.js"
 function App() {
 
-  const {data,cart,addToCart,removeFromCart,increseQuantity
-    ,decreseQuantity,clearCart,isEmpty,cartTotal} = useCart()
+  
+  const [state,dispatch] = useReducer(cartReducer,initialState)
   
 
-  
-
+  useEffect(()=>{
+    localStorage.setItem('cart', JSON.stringify(state.cart))
+  },[state.cart])
 
   return (
     <>
       <Header
-        cart={cart}
-        removeFromCart={removeFromCart}
-        increseQuantity={increseQuantity}
-        decreseQuantity={decreseQuantity}
-        clearCart={clearCart}
-        isEmpty={isEmpty}
-        cartTotal={cartTotal}
+        cart={state.cart}
+        dispatch={dispatch}
 
       />
 
@@ -28,11 +24,11 @@ function App() {
         <h2 className="text-center">Nuestra Colección</h2>
 
         <div className="row mt-5">
-        {data.map((guitar)=>(
+        {state.data.map((guitar)=>(
           <Guitar
           key={guitar.id}
           guitar = {guitar}
-          addToCart={addToCart}
+          dispatch={dispatch}
           />
         ))}
         </div>

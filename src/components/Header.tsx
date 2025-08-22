@@ -1,20 +1,21 @@
 
-import type { CartItem,Guitar } from "../types"
+import { useMemo } from "react"
+import type { CartItem } from "../types"
+import type { CartActions } from "../reducers/cart-reducer"
 
 type HeaderProps = {
     cart: CartItem[]
-    removeFromCart: (id: Guitar['id'] ) => void
-    increseQuantity: (id: Guitar['id'] ) => void
-    decreseQuantity: (id: Guitar['id'] ) => void
-    clearCart: () => void
-    isEmpty: boolean
-    cartTotal: number
+    dispatch: React.Dispatch<CartActions>
+
+
 
 }
 
-export function Header ({cart,isEmpty,cartTotal, removeFromCart, increseQuantity, decreseQuantity, clearCart} : HeaderProps) {
+export function Header ({cart, dispatch} : HeaderProps) {
     
-   
+   //State derivado
+   const isEmpty = useMemo(()=>cart.length === 0,[cart])
+   const cartTotal = useMemo(()=>cart.reduce((total,item)=> total + (item.quantity * item.price), 0),[cart])
 
 
     return (
@@ -64,7 +65,7 @@ export function Header ({cart,isEmpty,cartTotal, removeFromCart, increseQuantity
                                             <button
                                                 type="button"
                                                 className="btn btn-dark"
-                                                onClick={()=>decreseQuantity(guitar.id)}
+                                                onClick={()=>dispatch({type:'decrese-quantity',payload:{id: guitar.id}})}
                                             >
                                                 -
                                             </button>
@@ -72,7 +73,7 @@ export function Header ({cart,isEmpty,cartTotal, removeFromCart, increseQuantity
                                             <button
                                                 type="button"
                                                 className="btn btn-dark"
-                                                onClick={()=>increseQuantity(guitar.id)}
+                                                onClick={()=>dispatch({type:'increse-quantity',payload:{id: guitar.id}})}
                                             >
                                                 +
                                             </button>
@@ -81,7 +82,7 @@ export function Header ({cart,isEmpty,cartTotal, removeFromCart, increseQuantity
                                             <button
                                                 className="btn btn-danger"
                                                 type="button"
-                                                onClick={()=>removeFromCart(guitar.id)}
+                                                onClick={()=>dispatch({type:'remove-from-cart',payload:{id:guitar.id}})}
                                             >
                                                 X
                                             </button>
@@ -97,7 +98,7 @@ export function Header ({cart,isEmpty,cartTotal, removeFromCart, increseQuantity
                           </>  
                             )}
 
-                            <button className="btn btn-dark w-100 mt-3 p-2" onClick={clearCart}>Vaciar Carrito</button>
+                            <button className="btn btn-dark w-100 mt-3 p-2" onClick={()=>dispatch({type:'clear-cart'})}>Vaciar Carrito</button>
                         </div>
                     </div>
                 </nav>
